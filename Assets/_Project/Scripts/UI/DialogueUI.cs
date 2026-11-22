@@ -25,6 +25,7 @@ public class DialogueUI : MonoBehaviour
 
     private Coroutine typingCoroutine;
     public bool IsDisplaying { get; private set; }
+    private bool isShowingImportant;
 
     private void OnEnable()
     {
@@ -45,12 +46,20 @@ public class DialogueUI : MonoBehaviour
 
     public void ShowMessage(string message)
     {
+        if (IsDisplaying && isShowingImportant)
+            return;
+
         if (typingCoroutine != null) StopCoroutine(typingCoroutine);
         typingCoroutine = StartCoroutine(TypeTextRoutine(message));
     }
     public void ShowDialogue(DialogueData data)
     {
         if (data == null || data.LineCount == 0) return;
+        if (IsDisplaying && isShowingImportant && !data.IsImportant) return;
+
+        isShowingImportant = data.IsImportant;
+
+
         if (typingCoroutine != null) StopCoroutine(typingCoroutine);
         typingCoroutine = StartCoroutine(PlayDialogueDataRoutine(data));
     }
@@ -94,6 +103,8 @@ public class DialogueUI : MonoBehaviour
         }
         dialogueBox.SetActive(false);
         IsDisplaying = false;
+
+        isShowingImportant = false;
     }
 
     private void PlayTypingSound(AudioSource audio)

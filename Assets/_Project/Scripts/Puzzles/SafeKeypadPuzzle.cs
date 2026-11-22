@@ -40,9 +40,9 @@ public class SafeKeypadPuzzle : BasePuzzle, IInteractable
         get
         {
             // TODO:
-            // - Nếu đã mở két sắt (IsSolved) hoặc đang mở bảng bấm số (isKeypadOpen) -> trả về string.Empty
-            // - Ngược lại -> trả về "[E] Mở Két sắt âm tường"
-            return (IsSolved || isKeypadOpen) ? string.Empty : "[E] Mở Két sắt âm tường";
+            // - If safe is already opened (IsSolved) or keypad UI is open (isKeypadOpen) -> return string.Empty
+            // - Otherwise -> return "[E] Open wall safe"
+            return (IsSolved || isKeypadOpen) ? string.Empty : "[E] Open wall safe";
         }
     }
 

@@ -38,26 +38,28 @@ public class BathroomMirrorSafe : BasePuzzle, IInteractable
         get
         {
             // TODO:
-            // 1. Nếu đã mở két sắt xong (IsSolved) -> trả về string.Empty
-            // 2. Nếu chưa phát hiện qua minigame PC (!StoryEventBus.Instance.HasFlag(requiredDiscoveryFlag)) -> "[E] Soi gương"
-            // 3. Nếu đã phát hiện nhưng chưa đẩy gương (!isMirrorSlidAside) -> "[E] Đẩy tấm gương sang bên"
-            // 4. Nếu đã đẩy gương lộ két sắt -> "[E] Mở Két sắt âm tường"
-            return IsSolved ? string.Empty : "[E] Kiểm tra Gương phòng tắm";
+            // 1. If safe is already solved/opened (IsSolved) -> return string.Empty
+            // 2. If secret not yet discovered via PC minigame (!StoryEventBus.Instance.HasFlag(requiredDiscoveryFlag)) -> "[E] Inspect bathroom mirror"
+            // 3. If discovered but mirror not slid aside (!isMirrorSlidAside) -> "[E] Slide mirror aside"
+            // 4. If mirror slid aside and safe revealed -> "[E] Open wall safe"
+            if (IsSolved) return string.Empty;
+            if (!isMirrorSlidAside) return "[E] Inspect bathroom mirror";
+            return "[E] Open wall safe";
         }
     }
 
     public void Interact(Player player)
     {
         // TODO:
-        // 1. Nếu IsSolved == true thì return
-        // 2. Kiểm tra nếu chưa có cờ requiredDiscoveryFlag:
-        //    - Bắn độc thoại normalMirrorDialogue ("Chỉ là tấm gương phòng tắm hơi ố mờ...") và return
-        // 3. Nếu đã có cờ nhưng chưa đẩy gương (!isMirrorSlidAside):
-        //    - Đặt isMirrorSlidAside = true
-        //    - Chạy Coroutine trượt mirrorTransform theo mirrorSlideOffset để lộ chiếc két sắt âm tường!
-        //    - (Tùy chọn SRP): Nếu có gắn linkedSafePuzzle riêng trên két sắt -> Bật Collider của linkedSafePuzzle và CompletePuzzle() trượt gương
+        // 1. If IsSolved == true then return
+        // 2. Check if requiredDiscoveryFlag is missing:
+        //    - Play monologue normalMirrorDialogue ("Just a dusty bathroom mirror... nothing unusual.") and return
+        // 3. If flag is set but mirror not slid aside (!isMirrorSlidAside):
+        //    - Set isMirrorSlidAside = true
+        //    - Run Coroutine to slide mirrorTransform by mirrorSlideOffset to reveal the secret wall safe!
+        //    - (Optional SRP): If linkedSafePuzzle is attached -> Enable its collider and CompletePuzzle()
         //    - return;
-        // 4. Nếu đã đẩy gương -> Gọi EvaluatePuzzle() để mở cửa két sắt (hoặc gọi linkedSafePuzzle.Interact(player))
+        // 4. If mirror already slid aside -> Call EvaluatePuzzle() to unlock safe door (or delegate to linkedSafePuzzle.Interact(player))
     }
 
     public override void EvaluatePuzzle()
