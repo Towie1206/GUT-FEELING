@@ -19,6 +19,12 @@ public enum StoryFlag
     YellowFuseFound,
     PowerRestored,
 
+    // Hồi 2.5: Minigame2D
+    CompletedTask1,
+    CompletedTask2,
+    FindHidenSafe,
+
+
     // Hồi 3: Vạch trần & 3 Endings
     PhonePluggedIn,
     SecretWardrobeOpened,

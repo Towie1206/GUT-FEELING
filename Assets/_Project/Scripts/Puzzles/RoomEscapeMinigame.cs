@@ -1,122 +1,206 @@
-#pragma warning disable CS0414, CS0649
-using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+using System.Text;
+using TMPro;
 using Unity.Cinemachine;
+using UnityEngine;
 
-/// <summary>
-/// Minigame 2D Pixel Meta-Horror "RoomEscape.exe" trên chiếc máy tính CRT cũ (Tuần 17 - 18).
-/// Do tên Kẻ Ký Sinh (cựu lập trình viên) cài sẵn để thao túng tâm lý (Gaslighting) và dụ Nam tìm ra két sắt sau gương toilet.
-/// Sử dụng Cinemachine Virtual Camera để blend mượt mà từ góc nhìn 3D FPS vào màn hình 2D CRT.
-/// </summary>
 public class RoomEscapeMinigame : BasePuzzle, IInteractable
 {
-    [Header("Cinemachine Camera Transition")]
+    [Header("1. Cinemachine & 2D World Roots")]
     [SerializeField] private CinemachineCamera pcMonitorVCam;
-    [SerializeField] private int activeCameraPriority = 20;
-    [SerializeField] private int inactiveCameraPriority = 0;
-
-    [Header("CRT RenderTexture & 2D Camera (Optional GPU Optimization)")]
     [SerializeField] private Camera minigame2DCamera;
-    [SerializeField] private MeshRenderer crtScreenRenderer;
-    [SerializeField] private Material crtOffMaterial;
-    [SerializeField] private Material crtMinigameMaterial;
+    [SerializeField] private GameObject windowsDesktopPanel;
+    [SerializeField] private GameObject minigame2DWorldRoot;
 
-    [Header("2D Pixel Minigame References")]
-    [SerializeField] private GameObject minigame2DRoot;
-    [SerializeField] private RectTransform pixelPlayerTransform;
-    [SerializeField] private RectTransform pixelMirrorTransform;
-    [SerializeField] private RectTransform pixelSafeIcon;
-    [SerializeField] private float pixelMoveSpeed = 120f;
-    [SerializeField] private float mirrorInteractDistance = 40f;
+    [Header("2. 2D Tasks Progression")]
+    [Tooltip("Các việc vặt / nhặt hint ban đầu trong căn hộ 2D trước khi dẫn tới chiếc gương.")]
+    [SerializeField] private List<Minigame2DTaskItem> routineTasks = new List<Minigame2DTaskItem>();
+    [Tooltip("Nhiệm vụ chốt hạ: Kiểm tra chiếc gương nhà vệ sinh 2D để lộ két sắt.")]
+    [SerializeField] private Minigame2DTaskItem finalMirrorTask;
 
-    [Header("Audio")]
-    [SerializeField] private AudioSource pcBootBeepAudio;
-    [SerializeField] private AudioSource retro8BitBgmAudio;
-    [SerializeField] private AudioSource pixelMirrorSlideAudio;
+    [Header("3. 2D To-Do List UI & Audio")]
+    [SerializeField] private GameObject minigameHUDRoot;
+    [SerializeField] private TextMeshProUGUI todoListText;
+    [SerializeField] private AudioSource pcAudioSource;
+    [SerializeField] private float exitDelayOnComplete = 1.5f;
+
+    [SerializeField] private DialogueData doneMinigame;
+
+    private const int ActiveCamPriority = 20;
+    private const int InactiveCamPriority = 0;
 
     private Player currentPlayer;
-    private bool isPlayingMinigame;
-    private bool isMirrorMovedIn2D;
-    private int launchFrame = -1;
+    private bool isUsingPC;
 
-    public bool IsPlayingMinigame => isPlayingMinigame;
+    public bool IsUsingPC => isUsingPC;
 
-    public string InteractionPrompt
-    {
-        get
-        {
-            // TODO:
-            // - Nếu đang ngồi chơi (isPlayingMinigame) hoặc đã giải xong (IsSolved) -> trả về string.Empty
-            // - Ngược lại -> trả về "[E] Sử dụng Máy tính PC (RoomEscape.exe)"
-            return (isPlayingMinigame || IsSolved) ? string.Empty : "[E] Sử dụng Máy tính PC";
-        }
-    }
+    public string InteractionPrompt => (isUsingPC || IsSolved) ? string.Empty : "[E] Use Computer";
 
     private void Start()
     {
-        // TODO:
-        // Mặc định tắt minigame2DCamera (nếu có) và minigame2DRoot khi chưa bật máy tính để tiết kiệm GPU
+        minigame2DCamera.enabled = false;
+        minigame2DWorldRoot.SetActive(false);
+        minigameHUDRoot.SetActive(false);
+
+        foreach (var task in routineTasks)
+        {
+            task.OnTaskCompleted += HandleRoutineTaskCompleted;
+        }
+
+        finalMirrorTask.OnTaskCompleted += HandleFinalMirrorTaskCompleted;
+
+        finalMirrorTask.SetUnlocked(routineTasks.Count == 0);
+
+    }
+
+    private void OnDestroy()
+    {
+        foreach (var task in routineTasks)
+        {
+            task.OnTaskCompleted -= HandleRoutineTaskCompleted;
+        }
+
+        finalMirrorTask.OnTaskCompleted -= HandleFinalMirrorTaskCompleted;
     }
 
     private void Update()
     {
-        // TODO:
-        // 1. Nếu !isPlayingMinigame hoặc Time.frameCount <= launchFrame (tránh nhận nhầm phím [E] vừa bấm để mở máy!) thì return
-        // 2. Đọc input di chuyển (currentPlayer.moveInput) để di chuyển nhân vật pixel (pixelPlayerTransform.anchoredPosition)
-        // 3. Nếu người chơi bấm phím Tương tác [E] khi nhân vật pixel đứng gần pixelMirrorTransform (Vector2.Distance <= mirrorInteractDistance):
-        //    -> Gọi OnPixelCharacterMovedMirrorIn2D()
-        // 4. Nếu người chơi bấm phím Thoát (Tab / Chuột phải):
-        //    -> Gọi ExitMinigame()
+
+        if (isUsingPC && currentPlayer.input.Player.Zoom.WasPressedThisFrame() || isUsingPC && currentPlayer.input.Player.StandUp.WasPressedThisFrame())
+            ExitPC();
     }
 
     public void Interact(Player player)
     {
-        // TODO:
-        // 1. Kiểm tra chỉ cho phép chơi sau khi đã có điện lại (StoryEventBus.Instance.HasFlag(StoryFlag.PowerRestored))
-        // 2. Lưu tham chiếu currentPlayer = player
-        // 3. Gọi LaunchMinigame()
+
+        if (IsSolved)
+        {
+            StoryEventBus.Instance.RequestDialogue(doneMinigame);
+            return;
+        }
+        else if (isUsingPC) return;
+
+        currentPlayer = player;
+        OpenPCDesktop();
     }
 
-    public void LaunchMinigame()
+    // Bước 1: Ngồi vào bàn máy tính -> Zoom camera vào màn hình Windows Desktop và mở khóa chuột để người chơi click icon.
+    public void OpenPCDesktop()
     {
-        // TODO:
-        // 1. Đặt isPlayingMinigame = true và lưu launchFrame = Time.frameCount
-        // 2. Chuyển trạng thái của Player sang khóa di chuyển 3D (vd: currentPlayer.stateMachine.ChangeState(new PlayerCutsceneState(currentPlayer, currentPlayer.stateMachine)))
-        // 3. Nâng Priority của pcMonitorVCam lên activeCameraPriority (20) để CinemachineBrain tự blend góc nhìn vào màn hình CRT
-        // 4. Bật minigame2DCamera (nếu dùng RenderTexture), gán crtMinigameMaterial cho crtScreenRenderer
-        // 5. Bật minigame2DRoot.SetActive(true) và phát nhạc 8-bit rùng rợn (retro8BitBgmAudio)
+        isUsingPC = true;
+
+        currentPlayer.stateMachine.ChangeState(currentPlayer.cutsceneState);
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        pcMonitorVCam.Priority = ActiveCamPriority;
+        windowsDesktopPanel.SetActive(true);
     }
 
-    public void ExitMinigame()
+    // Bước 2: Gắn hàm này vào sự kiện OnClick() của nút Icon "RoomEscape.exe" trên màn hình Windows Desktop!
+    // Khi người chơi click đúp/click vào icon game -> Ẩn màn hình Desktop và mở bung cửa sổ thế giới 2D.
+    public void LaunchRoomEscapeApp()
     {
-        // TODO:
-        // 1. Đặt isPlayingMinigame = false
-        // 2. Hạ Priority của pcMonitorVCam về inactiveCameraPriority (0) để Cinemachine trả góc nhìn về FPS
-        // 3. Tắt minigame2DCamera (nếu muốn tiết kiệm GPU khi rời máy tính)
-        // 4. Chuyển trạng thái của currentPlayer về currentPlayer.freeState
+        windowsDesktopPanel.SetActive(false);
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        minigame2DCamera.enabled = true;
+        minigame2DWorldRoot.SetActive(true);
+        minigameHUDRoot.SetActive(true);
+        RefreshTodoList2D();
+
+        if (pcAudioSource != null)
+            pcAudioSource.Play();
     }
 
-    public void OnPixelCharacterMovedMirrorIn2D()
+    // Rời khỏi máy tính PC, trả góc nhìn về 3D FPS.
+    public void ExitPC()
     {
-        // TODO:
-        // 1. Nếu isMirrorMovedIn2D == true thì return
-        // 2. Đặt isMirrorMovedIn2D = true
-        // 3. Dịch chuyển pixelMirrorTransform sang một bên để lộ biểu tượng Két sắt (pixelSafeIcon.gameObject.SetActive(true))
-        // 4. Phát âm thanh pixelMirrorSlideAudio
-        // 5. Gọi EvaluatePuzzle()
+        isUsingPC = false;
+        minigame2DCamera.enabled = false;
+        minigame2DWorldRoot.SetActive(false);
+        minigameHUDRoot.SetActive(false);
+        pcMonitorVCam.Priority = InactiveCamPriority;
+        currentPlayer.stateMachine.ChangeState(currentPlayer.freeState);
+    }
+
+    private void HandleRoutineTaskCompleted(Minigame2DTaskItem completedTask)
+    {
+
+        if (AreAllRoutineTasksCompleted() == true)
+            finalMirrorTask.SetUnlocked(true);
+
+        RefreshTodoList2D();
+
+    }
+
+    private void HandleFinalMirrorTaskCompleted(Minigame2DTaskItem mirrorTask)
+    {
+        RefreshTodoList2D();
+        EvaluatePuzzle();
+    }
+
+    private bool AreAllRoutineTasksCompleted()
+    {
+        foreach (var task in routineTasks)
+        {
+            if (!task.IsCompleted)
+                return false;
+        }
+        return true;
+    }
+
+    public void RefreshTodoList2D()
+    {
+        // Bước 1: Mở sổ nháp
+        StringBuilder sb = new StringBuilder();
+
+        // Bước 2: Duyệt qua routineTasks, dùng sb.AppendLine(...) để ghi từng dòng (đã xong thì bọc <s>...</s>, chưa xong thì để [ ])
+        // Nếu finalMirrorTask đã mở khóa (IsUnlocked) thì sb.AppendLine thêm dòng nhiệm vụ gương cuối cùng.
+
+        foreach (var task in routineTasks)
+        {
+            if (task.IsCompleted)
+                sb.AppendLine("<s> [x] " + task.TaskDescription + " </s>");
+            else
+                sb.AppendLine("[ ] " + task.TaskDescription);
+        }
+
+        if (finalMirrorTask.IsUnlocked)
+            sb.AppendLine("[ ] " + finalMirrorTask.TaskDescription);
+
+        // Bước 3: Gán kết quả lên UI
+        todoListText.text = sb.ToString();
     }
 
     public override void EvaluatePuzzle()
     {
-        // TODO:
-        // Nếu isMirrorMovedIn2D == true:
-        // 1. Bật cờ StoryEventBus.Instance.SetFlag(StoryFlag.BathroomSafeRevealed, true)
-        // 2. Gọi CompletePuzzle() (bật cờ StoryFlag.RoomEscapeMinigameCompleted và bắn độc thoại gợi ý ra Toilet kiểm tra gương thật!)
-        // 3. Tự động gọi ExitMinigame() sau một khoảng trễ ngắn
+
+        if (finalMirrorTask != null && finalMirrorTask.IsCompleted)
+        {
+            StoryEventBus.Instance.SetFlag(StoryFlag.BathroomSafeRevealed, true);
+            CompletePuzzle();
+            StartCoroutine(ExitPCAfterCompleted());
+        }
+
     }
 
     public override void ResetPuzzle()
     {
-        // TODO:
-        // Đưa vị trí pixelPlayerTransform và pixelMirrorTransform về ban đầu
+        foreach (var task in routineTasks)
+        {
+            task.ResetTask();
+        }
+        finalMirrorTask.ResetTask();
+        RefreshTodoList2D();
+    }
+
+    private IEnumerator ExitPCAfterCompleted()
+    {
+        yield return new WaitForSeconds(exitDelayOnComplete);
+        ExitPC();
     }
 }

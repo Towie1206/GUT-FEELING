@@ -17,6 +17,8 @@ public class PlayerInteraction : MonoBehaviour
     public event Action<string> OnInteractableFound;
     public event Action OnInteractableLost;
 
+    public event Action<bool> OnInteractionStateChanged; // true = đang bật FPS, false = đang khóaaaaaa
+
     private IInteractable currentInteractable;
     private IHoldInteractable currentHoldInteractable;
     private Collider lastHitCollider;
@@ -35,9 +37,15 @@ public class PlayerInteraction : MonoBehaviour
     {
         activeCrosshair.SetActive(false);
     }
+
+    private void OnEnable()
+    {
+        OnInteractionStateChanged?.Invoke(true);
+    }    
     private void OnDisable()
     {
         ClearInteraction();
+        OnInteractionStateChanged?.Invoke(false);
     }
 
     private void Update()
