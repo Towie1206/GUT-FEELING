@@ -1,9 +1,15 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
-using TMPro;
 using Unity.Cinemachine;
 using UnityEngine;
+
+public enum PCState
+{
+    Off,
+    Desktop,
+    Playing2D
+}
 
 public class RoomEscapeMinigame : BasePuzzle, IInteractable
 {
@@ -19,29 +25,27 @@ public class RoomEscapeMinigame : BasePuzzle, IInteractable
     [Tooltip("Nhiệm vụ chốt hạ: Kiểm tra chiếc gương nhà vệ sinh 2D để lộ két sắt.")]
     [SerializeField] private Minigame2DTaskItem finalMirrorTask;
 
-    [Header("3. 2D To-Do List UI & Audio")]
-    [SerializeField] private GameObject minigameHUDRoot;
-    [SerializeField] private TextMeshProUGUI todoListText;
-    [SerializeField] private AudioSource pcAudioSource;
+    [SerializeField] private DialogueData doneMinigame;
+
     [SerializeField] private float exitDelayOnComplete = 1.5f;
 
-    [SerializeField] private DialogueData doneMinigame;
+    public PCState CurrentState { get; private set; }
+    public event Action<IReadOnlyList<Minigame2DTaskItem>, Minigame2DTaskItem> OnTasksUpdated;
+
+    public event Action<PCState> OnStateChanged;
 
     private const int ActiveCamPriority = 20;
     private const int InactiveCamPriority = 0;
 
     private Player currentPlayer;
-    private bool isUsingPC;
+    public bool IsUsingPC => CurrentState != PCState.Off;
 
-    public bool IsUsingPC => isUsingPC;
-
-    public string InteractionPrompt => (isUsingPC || IsSolved) ? string.Empty : "[E] Use Computer";
+    public string InteractionPrompt => (IsUsingPC || IsSolved) ? string.Empty : "[E] Use Computer";
 
     private void Start()
     {
         minigame2DCamera.enabled = false;
         minigame2DWorldRoot.SetActive(false);
-        minigameHUDRoot.SetActive(false);
 
         foreach (var task in routineTasks)
         {
@@ -67,8 +71,15 @@ public class RoomEscapeMinigame : BasePuzzle, IInteractable
     private void Update()
     {
 
-        if (isUsingPC && currentPlayer.input.Player.Zoom.WasPressedThisFrame() || isUsingPC && currentPlayer.input.Player.StandUp.WasPressedThisFrame())
+        if (IsUsingPC && currentPlayer.input.Player.Zoom.WasPressedThisFrame() || IsUsingPC && currentPlayer.input.Player.StandUp.WasPressedThisFrame())
             ExitPC();
+    }
+
+    private void SetState(PCState newState)
+    {
+        if (CurrentState == newState) return;
+        CurrentState = newState;
+        OnStateChanged?.Invoke(newState);
     }
 
     public void Interact(Player player)
@@ -79,7 +90,7 @@ public class RoomEscapeMinigame : BasePuzzle, IInteractable
             StoryEventBus.Instance.RequestDialogue(doneMinigame);
             return;
         }
-        else if (isUsingPC) return;
+        else if (IsUsingPC) return;
 
         currentPlayer = player;
         OpenPCDesktop();
@@ -88,7 +99,7 @@ public class RoomEscapeMinigame : BasePuzzle, IInteractable
     // Bước 1: Ngồi vào bàn máy tính -> Zoom camera vào màn hình Windows Desktop và mở khóa chuột để người chơi click icon.
     public void OpenPCDesktop()
     {
-        isUsingPC = true;
+        SetState(PCState.Desktop);
 
         currentPlayer.stateMachine.ChangeState(currentPlayer.cutsceneState);
 
@@ -103,43 +114,40 @@ public class RoomEscapeMinigame : BasePuzzle, IInteractable
     // Khi người chơi click đúp/click vào icon game -> Ẩn màn hình Desktop và mở bung cửa sổ thế giới 2D.
     public void LaunchRoomEscapeApp()
     {
+        SetState(PCState.Playing2D);
         windowsDesktopPanel.SetActive(false);
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
         minigame2DCamera.enabled = true;
         minigame2DWorldRoot.SetActive(true);
-        minigameHUDRoot.SetActive(true);
-        RefreshTodoList2D();
-
-        if (pcAudioSource != null)
-            pcAudioSource.Play();
+        NotifyTasksUpdated();
     }
 
     // Rời khỏi máy tính PC, trả góc nhìn về 3D FPS.
     public void ExitPC()
     {
-        isUsingPC = false;
+        if (CurrentState == PCState.Off) return;
+
+        SetState(PCState.Off);
         minigame2DCamera.enabled = false;
         minigame2DWorldRoot.SetActive(false);
-        minigameHUDRoot.SetActive(false);
+        windowsDesktopPanel.SetActive(false);
         pcMonitorVCam.Priority = InactiveCamPriority;
         currentPlayer.stateMachine.ChangeState(currentPlayer.freeState);
     }
 
     private void HandleRoutineTaskCompleted(Minigame2DTaskItem completedTask)
     {
-
         if (AreAllRoutineTasksCompleted() == true)
             finalMirrorTask.SetUnlocked(true);
 
-        RefreshTodoList2D();
-
+        NotifyTasksUpdated();
     }
 
     private void HandleFinalMirrorTaskCompleted(Minigame2DTaskItem mirrorTask)
     {
-        RefreshTodoList2D();
+        NotifyTasksUpdated();
         EvaluatePuzzle();
     }
 
@@ -151,29 +159,6 @@ public class RoomEscapeMinigame : BasePuzzle, IInteractable
                 return false;
         }
         return true;
-    }
-
-    public void RefreshTodoList2D()
-    {
-        // Bước 1: Mở sổ nháp
-        StringBuilder sb = new StringBuilder();
-
-        // Bước 2: Duyệt qua routineTasks, dùng sb.AppendLine(...) để ghi từng dòng (đã xong thì bọc <s>...</s>, chưa xong thì để [ ])
-        // Nếu finalMirrorTask đã mở khóa (IsUnlocked) thì sb.AppendLine thêm dòng nhiệm vụ gương cuối cùng.
-
-        foreach (var task in routineTasks)
-        {
-            if (task.IsCompleted)
-                sb.AppendLine("<s> [x] " + task.TaskDescription + " </s>");
-            else
-                sb.AppendLine("[ ] " + task.TaskDescription);
-        }
-
-        if (finalMirrorTask.IsUnlocked)
-            sb.AppendLine("[ ] " + finalMirrorTask.TaskDescription);
-
-        // Bước 3: Gán kết quả lên UI
-        todoListText.text = sb.ToString();
     }
 
     public override void EvaluatePuzzle()
@@ -195,12 +180,17 @@ public class RoomEscapeMinigame : BasePuzzle, IInteractable
             task.ResetTask();
         }
         finalMirrorTask.ResetTask();
-        RefreshTodoList2D();
+        NotifyTasksUpdated();
     }
 
     private IEnumerator ExitPCAfterCompleted()
     {
         yield return new WaitForSeconds(exitDelayOnComplete);
         ExitPC();
+    }
+
+    private void NotifyTasksUpdated()
+    {
+        OnTasksUpdated?.Invoke(routineTasks, finalMirrorTask);
     }
 }
