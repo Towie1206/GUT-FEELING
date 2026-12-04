@@ -37,17 +37,12 @@ public class FuseBoxMinigameUI : MonoBehaviour
     {
         minigamePanel.SetActive(true);
         if (blurVolume != null) blurVolume.weight = 1f;
-
-       Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
     }
     public void Hide()
     {
         minigamePanel.SetActive(false);
         if (blurVolume != null) blurVolume.weight = 0f;
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
     }
     private void HandleLeverLocked()
     {

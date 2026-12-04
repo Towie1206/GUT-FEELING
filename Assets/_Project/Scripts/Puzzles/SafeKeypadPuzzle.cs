@@ -21,7 +21,7 @@ public class SafeKeypadPuzzle : BasePuzzle, IInteractable
     {
         if (IsSolved || isOpen) return;
         OpenKeypad();
-        player.stateMachine.ChangeState(player.cutsceneState);
+        player.stateMachine.ChangeState(player.puzzleState);
         currentPlayer = player;
     }
 

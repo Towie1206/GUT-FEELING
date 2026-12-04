@@ -122,7 +122,7 @@ public class FuseBoxPuzzle : BasePuzzle, IInteractable
     {
         if (redFuseSocket.HasItem && yellowFuseSocket.HasItem)
         {
-            currentPlayer.stateMachine.ChangeState(currentPlayer.cutsceneState);
+            currentPlayer.stateMachine.ChangeState(currentPlayer.puzzleState);
             minigameUI.Show();
 
         }

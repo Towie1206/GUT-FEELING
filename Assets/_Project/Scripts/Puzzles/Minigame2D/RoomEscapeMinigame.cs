@@ -101,10 +101,7 @@ public class RoomEscapeMinigame : BasePuzzle, IInteractable
     {
         SetState(PCState.Desktop);
 
-        currentPlayer.stateMachine.ChangeState(currentPlayer.cutsceneState);
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        currentPlayer.stateMachine.ChangeState(currentPlayer.puzzleState);
 
         pcMonitorVCam.Priority = ActiveCamPriority;
         windowsDesktopPanel.SetActive(true);

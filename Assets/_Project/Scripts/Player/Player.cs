@@ -9,11 +9,12 @@ public class Player : MonoBehaviour
     public PlayerInspectState inspectState { get; private set; }
     public PlayerPhoneState phoneState { get; private set; }
     public PlayerCutsceneState cutsceneState { get; private set; }
+    public PlayerSofaState sofaState { get; private set; }
+    public PlayerPuzzleState puzzleState { get; private set; }
 
     public PlayerMovement movement { get; private set; }
     public PlayerLook look { get; private set; }
     public PlayerInspect inspect { get; private set; }
-    public PlayerSofaState sofaState { get; private set; }
 
     public Vector2 moveInput { get; private set; }
     public Vector2 mousePosition { get; private set; }
@@ -47,6 +48,7 @@ public class Player : MonoBehaviour
         phoneState = new PlayerPhoneState(this, stateMachine);
         sofaState = new PlayerSofaState(this, stateMachine);
         cutsceneState = new PlayerCutsceneState(this, stateMachine);
+        puzzleState = new PlayerPuzzleState(this, stateMachine);
 
         stateMachine.Initialize(freeState);
         movement = GetComponent<PlayerMovement>();
