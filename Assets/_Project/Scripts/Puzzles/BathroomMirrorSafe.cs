@@ -1,78 +1,67 @@
-#pragma warning disable CS0414, CS0649
 using System.Collections;
 using UnityEngine;
 
-/// <summary>
-/// Tấm gương phòng tắm và Chiếc Két Sắt Âm Tường Bí Mật (Tuần 17 - 18).
-/// Sau khi người chơi phát hiện bí mật trong minigame 2D RoomEscape.exe (StoryFlag.BathroomSafeRevealed),
-/// người chơi có thể đẩy tấm gương thật trong Toilet sang bên và mở két sắt lấy:
-/// - Chìa khóa khắc chữ "Tủ áo"
-/// - CMND bị gạch chéo mặt của người thuê trước (chứa ngày sinh làm mật khẩu iPhone)
-/// - Chiếc điện thoại iPhone cũ bị sập nguồn
-/// </summary>
-public class BathroomMirrorSafe : BasePuzzle, IInteractable
+public class BathroomMirrorSafe : MonoBehaviour, IInteractable
 {
-    [Header("Mirror Slide Settings")]
-    [SerializeField] private Transform mirrorTransform;
-    [SerializeField] private Vector3 mirrorSlideOffset = new Vector3(0.65f, 0f, 0f);
-    [SerializeField] private float slideSpeed = 2.0f;
-    [SerializeField] private AudioSource mirrorSlideAudio;
+    // Vai trò (SRP): Chỉ quản lý cánh gương phòng tắm mở bản lề (Mirror_Door_Pivot) che két sắt âm tường.
+    // Yêu cầu:
+    // - Cho phép Player ngắm và tương tác (nhớ chọn đúng Interface).
+    // - Trước khi có cờ mở khóa từ minigame 2D (StoryFlag.BathroomSafeRevealed): chỉ hiển thị prompt kiểm tra gương bình thường và bắn độc thoại.
+    // - Sau khi đã có cờ: cho phép mở cánh gương xoay bản lề mượt mà quanh trục Y (góc khoảng -105 độ) kèm âm thanh, sau đó không tương tác lại nữa.
+    // - Xử lý chống việc Player raycast xuyên gương bấm vào két sắt khi gương chưa mở.
 
-    [Header("Safe Door & Contents (Or Delegated SafeKeypadPuzzle)")]
-    [SerializeField] private SafeKeypadPuzzle linkedSafePuzzle;
-    [SerializeField] private Transform safeDoorTransform;
-    [SerializeField] private float safeDoorOpenAngle = -95f;
-    [SerializeField] private AudioSource safeUnlockAudio;
-    [SerializeField] private GameObject[] itemsInsideSafe; // Chìa khóa tủ áo, CMND cũ, iPhone cạn pin
+    [SerializeField] private Transform mirrorDoorTransform;
+    [SerializeField] private RotationAxis rotationAxis = RotationAxis.Y;
+    [SerializeField] private float openAngle = -115f;
+    [SerializeField] private float openSpeed = 3f;
+    [SerializeField] private AudioSource mirrorDoorAudio;
 
-    [Header("Story Prerequisites & Feedback")]
-    [SerializeField] private StoryFlag requiredDiscoveryFlag = StoryFlag.BathroomSafeRevealed;
-    [SerializeField] private DialogueData normalMirrorDialogue;
+    private bool isOpen = false;
+    private Quaternion closedRotation;
+    private Quaternion openRotation;
+    private Coroutine currentCoroutine;
+    private Collider mirrorDoorCollider;
 
-    private bool isMirrorSlidAside;
+    public string InteractionPrompt => isOpen ? string.Empty : "Check Mirror";
 
-    public bool IsMirrorSlidAside => isMirrorSlidAside;
-
-    public string InteractionPrompt
+    private void Awake()
     {
-        get
-        {
-            // TODO:
-            // 1. If safe is already solved/opened (IsSolved) -> return string.Empty
-            // 2. If secret not yet discovered via PC minigame (!StoryEventBus.Instance.HasFlag(requiredDiscoveryFlag)) -> "[E] Inspect bathroom mirror"
-            // 3. If discovered but mirror not slid aside (!isMirrorSlidAside) -> "[E] Slide mirror aside"
-            // 4. If mirror slid aside and safe revealed -> "[E] Open wall safe"
-            if (IsSolved) return string.Empty;
-            if (!isMirrorSlidAside) return "[E] Inspect bathroom mirror";
-            return "[E] Open wall safe";
-        }
+        mirrorDoorCollider = GetComponent<Collider>();
+    }
+
+    private void Start()
+    {
+        closedRotation = mirrorDoorTransform.localRotation;
+        openRotation = closedRotation * Quaternion.Euler(0, openAngle, 0);
     }
 
     public void Interact(Player player)
     {
-        // TODO:
-        // 1. If IsSolved == true then return
-        // 2. Check if requiredDiscoveryFlag is missing:
-        //    - Play monologue normalMirrorDialogue ("Just a dusty bathroom mirror... nothing unusual.") and return
-        // 3. If flag is set but mirror not slid aside (!isMirrorSlidAside):
-        //    - Set isMirrorSlidAside = true
-        //    - Run Coroutine to slide mirrorTransform by mirrorSlideOffset to reveal the secret wall safe!
-        //    - (Optional SRP): If linkedSafePuzzle is attached -> Enable its collider and CompletePuzzle()
-        //    - return;
-        // 4. If mirror already slid aside -> Call EvaluatePuzzle() to unlock safe door (or delegate to linkedSafePuzzle.Interact(player))
+        if (isOpen == true || !StoryEventBus.Instance.HasFlag(StoryFlag.BathroomSafeRevealed))
+            return;
+
+        isOpen = !isOpen;
+        Quaternion target = isOpen ? openRotation : closedRotation;
+        if (currentCoroutine != null)
+        {
+            StopCoroutine(currentCoroutine);
+        }
+        currentCoroutine = StartCoroutine(RotateMirrorDoorRoutine(target));
     }
 
-    public override void EvaluatePuzzle()
+    private IEnumerator RotateMirrorDoorRoutine(Quaternion target)
     {
-        // TODO:
-        // 1. Xoay mở cửa két sắt (safeDoorTransform) theo góc safeDoorOpenAngle, phát âm thanh safeUnlockAudio
-        // 2. Bật SetActive(true) cho các vật phẩm bên trong (itemsInsideSafe: Chìa khóa tủ áo, CMND, iPhone cũ)
-        // 3. Gọi CompletePuzzle() (Tự động bật cờ StoryFlag.BathroomSafeOpened và bắn độc thoại)
-    }
-
-    public override void ResetPuzzle()
-    {
-        // TODO:
-        // Đưa gương và cửa két sắt về vị trí đóng ban đầu
+        if (mirrorDoorAudio != null)
+            mirrorDoorAudio.Play();
+        Quaternion startRotation = mirrorDoorTransform.localRotation;
+        float t = 0f;
+        while (t < 1f)
+        {
+            t += Time.deltaTime * openSpeed;
+            mirrorDoorTransform.localRotation = Quaternion.Slerp(startRotation, target, t);
+            yield return null;
+        }
+        mirrorDoorTransform.localRotation = target; // Đảm bảo gương khép kín 100% không bị khe hở
+        mirrorDoorCollider.enabled = false;
     }
 }

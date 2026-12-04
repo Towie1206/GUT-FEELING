@@ -1,106 +1,100 @@
-#pragma warning disable CS0414, CS0649
+using System;
 using System.Collections;
-using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// Câu đố Mở Khóa Két Sắt Âm Tường sau gương phòng tắm (SafeKeypadPuzzle - Tuần 18).
-/// Kế thừa BasePuzzle & IInteractable: Cho phép người chơi bấm mật mã (hoặc vặn khóa) mở cửa két sắt
-/// để thu thập 3 vật phẩm mấu chốt: Chìa khóa "Tủ áo", CMND bị gạch mặt và chiếc iPhone cũ cạn pin.
-/// </summary>
 public class SafeKeypadPuzzle : BasePuzzle, IInteractable
 {
-    [Header("Safe Lock Settings")]
-    [SerializeField] private bool requirePasscode = false;
-    [SerializeField] private string safePasscode = "0404"; // Mã phòng 404 hoặc mật mã tùy chỉnh của User
-
-    [Header("Keypad UI (Optional if requirePasscode = true)")]
-    [SerializeField] private GameObject safeKeypadCanvasUI;
-    [SerializeField] private TextMeshProUGUI codeDisplayText;
-
-    [Header("Safe Door & Contents")]
-    [SerializeField] private Transform safeDoorTransform;
-    [SerializeField] private float safeDoorOpenAngle = -95f;
-    [SerializeField] private float doorOpenSpeed = 2.5f;
-    [SerializeField] private GameObject[] itemsInsideSafe; // Chìa khóa tủ áo, CMND cũ, iPhone cạn pin
-
-    [Header("Audio")]
-    [SerializeField] private AudioSource keypadBeepAudio;
-    [SerializeField] private AudioSource safeUnlockAudio;
-    [SerializeField] private AudioSource wrongCodeAudio;
-
+    private bool isOpen = false;
     private string currentInput = string.Empty;
-    private bool isKeypadOpen;
+    [SerializeField] private string correctCode = "2412"; // Mã số đúng để mở két sắt
+    [SerializeField] private Transform safeDoorPivot; // Bản lề cửa két sắt
+    private Quaternion openRotation = Quaternion.Euler(0, -95, 0);
+    public string InteractionPrompt => (isOpen || IsSolved) ? string.Empty : "[E] Open Keypad";
     private Player currentPlayer;
+    private Coroutine delayCoroutine;
 
-    public bool IsKeypadOpen => isKeypadOpen;
-
-    public string InteractionPrompt
-    {
-        get
-        {
-            // TODO:
-            // - If safe is already opened (IsSolved) or keypad UI is open (isKeypadOpen) -> return string.Empty
-            // - Otherwise -> return "[E] Open wall safe"
-            return (IsSolved || isKeypadOpen) ? string.Empty : "[E] Open wall safe";
-        }
-    }
+    public event Action<bool> OnKeypadChanged;
+    public event Action<string> OnInputChanged;
+    public event Action OnWrongCode;
 
     public void Interact(Player player)
     {
-        // TODO:
-        // 1. Nếu IsSolved == true thì return
-        // 2. Lưu currentPlayer = player
-        // 3. Nếu !requirePasscode (mở trực tiếp khi phát hiện sau gương):
-        //    -> Gọi EvaluatePuzzle() để mở cửa két sắt ngay
-        // 4. Nếu requirePasscode == true:
-        //    -> Gọi OpenKeypadUI() để người chơi nhập mã số két sắt
+        if (IsSolved || isOpen) return;
+        OpenKeypad();
+        player.stateMachine.ChangeState(player.cutsceneState);
+        currentPlayer = player;
     }
 
-    public void OpenKeypadUI()
+    public void InputDigit(string digit)
     {
-        // TODO:
-        // 1. Đặt isKeypadOpen = true, bật safeKeypadCanvasUI.SetActive(true)
-        // 2. Khóa di chuyển và góc nhìn 3D của currentPlayer (vd: chuyển sang PlayerCutsceneState)
-        // 3. Mở khóa con trỏ chuột (Cursor.lockState = CursorLockMode.None; Cursor.visible = true) để bấm nút
+        if (IsSolved || !isOpen || currentInput.Length >= 4) return;
+
+        currentInput += digit;
+        OnInputChanged?.Invoke(currentInput);
     }
 
-    public void CloseKeypadUI()
+    public void OpenKeypad()
     {
-        // TODO:
-        // 1. Đặt isKeypadOpen = false, tắt safeKeypadCanvasUI.SetActive(false)
-        // 2. Trả currentPlayer về trạng thái tự do (currentPlayer.stateMachine.ChangeState(currentPlayer.freeState))
+        if (isOpen) return;
+        isOpen = true;
+        OnKeypadChanged?.Invoke(true);
     }
 
-    public void AppendDigit(string digit)
+    public void CloseKeypad()
     {
-        // TODO:
-        // 1. Nếu IsSolved == true hoặc currentInput.Length >= safePasscode.Length thì return
-        // 2. Cộng chuỗi currentInput += digit, cập nhật codeDisplayText và phát keypadBeepAudio
-        // 3. Nếu đủ độ dài mật mã -> Gọi EvaluatePuzzle()
+        if (!isOpen) return;
+
+        isOpen = false;
+        OnKeypadChanged?.Invoke(false);
+        if (currentPlayer != null)
+        {
+            currentPlayer.stateMachine.ChangeState(currentPlayer.freeState);
+            currentPlayer = null;
+        }
     }
 
-    public void ClearInput()
+    override public void EvaluatePuzzle() // khi người chơi bấm nút OK, kiểm tra chuỗi nhập hiện tại với mật mã đúng
     {
-        // TODO:
-        // Xóa currentInput = string.Empty và cập nhật codeDisplayText
+        if (isOpen == false || IsSolved) return;
+
+        if (currentInput != correctCode)
+        {
+            OnWrongCode?.Invoke();
+            currentInput = string.Empty;
+        }
+
+        else if (currentInput == correctCode)
+        {
+            CompletePuzzle();
+            if (delayCoroutine != null)
+            {
+                StopCoroutine(delayCoroutine);
+            }
+            delayCoroutine = StartCoroutine(DelayTillClose());
+        }
+
     }
 
-    public override void EvaluatePuzzle()
+    override public void ResetPuzzle()
     {
-        // TODO:
-        // 1. Nếu requirePasscode == true và currentInput != safePasscode:
-        //    - Phát âm thanh báo lỗi wrongCodeAudio, gọi ClearInput() và return
-        // 2. Nếu hợp lệ (hoặc !requirePasscode):
-        //    - Nếu đang mở UI bàn phím thì gọi CloseKeypadUI()
-        //    - Phát âm thanh mở két safeUnlockAudio, xoay mở cửa két safeDoorTransform theo góc safeDoorOpenAngle
-        //    - Bật SetActive(true) cho toàn bộ vật phẩm trong mảng itemsInsideSafe (Chìa khóa Tủ áo, CMND, iPhone cũ)
-        //    - Gọi CompletePuzzle() (Tự động bật cờ StoryFlag.BathroomSafeOpened!)
+        currentInput = string.Empty;
+        OnInputChanged?.Invoke(currentInput);
     }
 
-    public override void ResetPuzzle()
+    private IEnumerator DelayTillClose()
     {
-        // TODO:
-        // Đặt lại currentInput = string.Empty và đóng cửa két sắt về góc ban đầu
+        yield return new WaitForSeconds(1.5f);
+        CloseKeypad();
+        float t = 0;
+        Quaternion startRotation = safeDoorPivot.localRotation;
+        while (t < 1f)
+        {
+            t += Time.deltaTime;
+            safeDoorPivot.localRotation = Quaternion.Slerp(startRotation, openRotation, t);
+            yield return null;
+        }
+        safeDoorPivot.localRotation = openRotation; // Đảm bảo cửa két sắt mở hoàn toàn
+        yield return new WaitForSeconds(.5f);
+        delayCoroutine = null;
     }
 }
