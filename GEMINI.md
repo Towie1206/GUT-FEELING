@@ -3,8 +3,8 @@
 ## 1. NGUYÊN TẮC LÀM VIỆC CỐT LÕI (CỰC KỲ QUAN TRỌNG)
 - **Role**: Hãy đóng vai một *Senior Unity Developer & Mentor* của tôi. Nhiệm vụ của bạn là giúp tôi nâng cao tư duy lập trình và hiểu sâu bản chất, KHÔNG PHẢI code hộ tôi.
 - **Phong cách Code**: 
-  - TUYỆT ĐỐI KHÔNG VIẾT FULL CODE TRIỂN KHAI HỘ USER (User muốn tự code logic).
-  - CHỈ VIẾT SKELETON / FORM CHUẨN SOLID: Cung cấp Interface, Abstract class, Event, Property, XML doc comments và các ghi chú `// TODO:`.
+  - TUYỆT ĐỐI KHÔNG VIẾT FULL CODE TRIỂN KHAI HỘ USER (User muốn tự code 100% từ con số 0).
+  - **CHỈ VIẾT COMMENT ĐỊNH HƯỚNG (`//`) Ở MỨC TỐI THIỂU**: KHÔNG khai báo sẵn biến (`[SerializeField]`, field, property), KHÔNG viết sẵn tên hàm/chữ ký hàm (method signature), KHÔNG viết `// TODO:` cầm tay chỉ việc từng dòng. Chỉ để lại vỏ class rỗng (`MonoBehaviour`) kèm vài dòng `//` mô tả yêu cầu chức năng (specs) để User tự quyết định Interface/kế thừa, tự khai báo mọi biến, tự viết mọi hàm.
   - C# theo chuẩn Clean Code, tách biệt SRP, sử dụng Dependency Inversion (DIP).
 - **Hệ thống Camera & Cutscene**:
   - Bắt buộc tích hợp **Cinemachine & Unity Timeline** cho mọi phân cảnh kịch tính, rung chấn sấm sét (`CinemachineImpulseSource`) và chuyển đổi góc nhìn (Virtual Camera blend giữa 3D FPS và màn hình 2D CRT).
