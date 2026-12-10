@@ -17,6 +17,12 @@ public class SafeKeypadPuzzle : BasePuzzle, IInteractable
     public event Action<string> OnInputChanged;
     public event Action OnWrongCode;
 
+    private Collider col;
+    private void Awake()
+    {
+        col = GetComponent<Collider>();
+    }
+
     public void Interact(Player player)
     {
         if (IsSolved || isOpen) return;
@@ -96,5 +102,6 @@ public class SafeKeypadPuzzle : BasePuzzle, IInteractable
         safeDoorPivot.localRotation = openRotation; // Đảm bảo cửa két sắt mở hoàn toàn
         yield return new WaitForSeconds(.5f);
         delayCoroutine = null;
+        col.enabled = false; // Tắt collider để tương các đồ bên trong 
     }
 }
