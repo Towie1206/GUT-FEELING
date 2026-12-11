@@ -16261,13 +16261,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 114167624}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1864351718}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
@@ -45785,6 +45785,17 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!114 &318868568 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 730000000000012604, guid: 9e0f4d74a2884f10aaa42ddef3008b21, type: 3}
+  m_PrefabInstance: {fileID: 1678186918}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &319382202
 GameObject:
   m_ObjectHideFlags: 0
@@ -51585,6 +51596,17 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &369008086 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 730000000000010412, guid: 9e0f4d74a2884f10aaa42ddef3008b21, type: 3}
+  m_PrefabInstance: {fileID: 1678186918}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!43 &369094158
 Mesh:
   m_ObjectHideFlags: 0
@@ -56406,7 +56428,7 @@ PrefabInstance:
       addedObject: {fileID: 405994864}
     - targetCorrespondingSourceObject: {fileID: -540149923113277591, guid: d43cdbcc1e0a44759bc6f48a5aa3c077, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 405994863}
+      addedObject: {fileID: 405994868}
   m_SourcePrefab: {fileID: 100100000, guid: d43cdbcc1e0a44759bc6f48a5aa3c077, type: 3}
 --- !u!4 &405994860 stripped
 Transform:
@@ -56423,21 +56445,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: -540149923113277591, guid: d43cdbcc1e0a44759bc6f48a5aa3c077, type: 3}
   m_PrefabInstance: {fileID: 405994859}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &405994863
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 405994862}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eb3bf62602b0f6b40a30d1877caf34c6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIPanelInteractable
-  interactionPrompt: '[E] Open Notebook'
-  uiPanel: {fileID: 1678186920}
-  blurVolume: {fileID: 464471405}
 --- !u!65 &405994864
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -56459,6 +56466,20 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.16, y: 0.022, z: 0.22}
   m_Center: {x: 0, y: 0.011, z: 0.00000023841858}
+--- !u!114 &405994868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 405994862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a4c66a41cbc59948aa9040e480373cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BookInteract
+  interactionPrompt: '[E] Open Notebook'
+  blurVolume: {fileID: 464471405}
 --- !u!1 &406129570
 GameObject:
   m_ObjectHideFlags: 0
@@ -61851,6 +61872,17 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &453093420 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 730000000000011508, guid: 9e0f4d74a2884f10aaa42ddef3008b21, type: 3}
+  m_PrefabInstance: {fileID: 1678186918}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!43 &454337874
 Mesh:
   m_ObjectHideFlags: 0
@@ -107853,6 +107885,7 @@ GameObject:
   - component: {fileID: 844839366}
   - component: {fileID: 844839367}
   - component: {fileID: 844839368}
+  - component: {fileID: 844839369}
   m_Layer: 5
   m_Name: UI Manager
   m_TagString: Untagged
@@ -108037,6 +108070,48 @@ MonoBehaviour:
   ledOffSprite: {fileID: 21300000, guid: 9f21313f843f0cf4aad4638562fbe0fa, type: 3}
   ledRedSprite: {fileID: 21300000, guid: e685d99070a78154d89b3cba25aff819, type: 3}
   ledGreenSprite: {fileID: 21300000, guid: 0c6e10b0010730e4ea27d27f789bbdd0, type: 3}
+--- !u!114 &844839369
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 844839359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b8d816689a9a8248b77be94bd47bfab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BookUI
+  bookPanel: {fileID: 1678186920}
+  bookInteract: {fileID: 405994868}
+  swipeDetector: {fileID: 1678186926}
+  pages:
+  - pageTransform: {fileID: 1741829385}
+    contentF: abc
+    contentB: abc
+    contentTextF: {fileID: 276268086}
+    contentTextB: {fileID: 1826383866}
+  - pageTransform: {fileID: 1578803054}
+    contentF: bcd
+    contentB: bcd
+    contentTextF: {fileID: 1644978640}
+    contentTextB: {fileID: 1680412201}
+  - pageTransform: {fileID: 1864351718}
+    contentF: cde
+    contentB: cde
+    contentTextF: {fileID: 318868568}
+    contentTextB: {fileID: 114167626}
+  - pageTransform: {fileID: 2126728814}
+    contentF: def
+    contentB: def
+    contentTextF: {fileID: 453093420}
+    contentTextB: {fileID: 1991202548}
+  - pageTransform: {fileID: 1390474765}
+    contentF: efg
+    contentB: efg
+    contentTextF: {fileID: 369008086}
+    contentTextB: {fileID: 2034437242}
+  turnDuration: 0.75
 --- !u!1 &845801274
 GameObject:
   m_ObjectHideFlags: 0
@@ -220781,6 +220856,17 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!114 &1644978640 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 730000000000013700, guid: 9e0f4d74a2884f10aaa42ddef3008b21, type: 3}
+  m_PrefabInstance: {fileID: 1678186918}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1650911266 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 90fc87b545196e8459e904dd9091484d, type: 3}
@@ -223364,6 +223450,22 @@ PrefabInstance:
       propertyPath: m_RaycastTarget
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 730000000000002840, guid: 9e0f4d74a2884f10aaa42ddef3008b21, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 730000000000002840, guid: 9e0f4d74a2884f10aaa42ddef3008b21, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 730000000000002840, guid: 9e0f4d74a2884f10aaa42ddef3008b21, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 730000000000002840, guid: 9e0f4d74a2884f10aaa42ddef3008b21, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 730000000000003662, guid: 9e0f4d74a2884f10aaa42ddef3008b21, type: 3}
       propertyPath: m_Delegates.Array.size
       value: 1
@@ -223427,7 +223529,7 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 730000000000005717, guid: 9e0f4d74a2884f10aaa42ddef3008b21, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1678186923}
+      addedObject: {fileID: 1678186926}
   m_SourcePrefab: {fileID: 100100000, guid: 9e0f4d74a2884f10aaa42ddef3008b21, type: 3}
 --- !u!224 &1678186919 stripped
 RectTransform:
@@ -223439,7 +223541,7 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 730000000000005717, guid: 9e0f4d74a2884f10aaa42ddef3008b21, type: 3}
   m_PrefabInstance: {fileID: 1678186918}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1678186923
+--- !u!114 &1678186926
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -223448,38 +223550,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1678186920}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9b8d816689a9a8248b77be94bd47bfab, type: 3}
+  m_Script: {fileID: 11500000, guid: 5918f35ca3e28884aab051f6e37202b1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BookUI
-  bookPanel: {fileID: 0}
-  bookInteract: {fileID: 0}
-  pages:
-  - pageTransform: {fileID: 1741829385}
-    contentF: 
-    contentB: 
-    contentTextF: {fileID: 276268086}
-    contentTextB: {fileID: 1826383866}
-  - pageTransform: {fileID: 0}
-    contentF: 
-    contentB: 
-    contentTextF: {fileID: 0}
-    contentTextB: {fileID: 0}
-  - pageTransform: {fileID: 0}
-    contentF: 
-    contentB: 
-    contentTextF: {fileID: 0}
-    contentTextB: {fileID: 0}
-  - pageTransform: {fileID: 0}
-    contentF: 
-    contentB: 
-    contentTextF: {fileID: 0}
-    contentTextB: {fileID: 0}
-  - pageTransform: {fileID: 0}
-    contentF: 
-    contentB: 
-    contentTextF: {fileID: 0}
-    contentTextB: {fileID: 0}
-  turnDuration: 0.75
+  m_EditorClassIdentifier: Assembly-CSharp::UISwipeDetector
+  dragThreshold: 50
 --- !u!43 &1679080421
 Mesh:
   m_ObjectHideFlags: 0
@@ -223698,13 +223772,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1680412199}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1578803054}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
@@ -247560,13 +247634,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1826383864}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1741829385}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
@@ -270660,13 +270734,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1991202546}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2126728814}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
@@ -283512,13 +283586,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2034437240}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1390474765}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
