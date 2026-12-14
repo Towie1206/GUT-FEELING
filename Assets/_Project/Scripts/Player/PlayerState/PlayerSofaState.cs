@@ -9,6 +9,8 @@ public class PlayerSofaState : PlayerState
     {
         base.Enter();
 
+        player.SetControlHint(ControlHintMode.Sofa);
+
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -36,15 +38,15 @@ public class PlayerSofaState : PlayerState
             player.interaction.CancelHold();
         }
 
-        if (input.Player.AltUse.WasPressedThisFrame())
+        if (input.Player.Attack.WasPressedThisFrame())
         {
             player.interaction.StartHoldHand(player);
         }
-        if (input.Player.AltUse.IsPressed())
+        if (input.Player.Attack.IsPressed())
         {
             player.interaction.UpdateHold(player);
         }
-        if (input.Player.AltUse.WasReleasedThisFrame())
+        if (input.Player.Attack.WasReleasedThisFrame())
         {
             player.interaction.CancelHold();
         }

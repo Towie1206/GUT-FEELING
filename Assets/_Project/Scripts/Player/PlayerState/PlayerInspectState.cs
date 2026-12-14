@@ -9,6 +9,7 @@ public class PlayerInspectState : PlayerState
     public override void Enter()
     {
         base.Enter();
+        player.SetControlHint(ControlHintMode.Inspect);
         player.movement.Stop();
         player.movement.SetMoveInput(Vector2.zero);
 

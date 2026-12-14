@@ -1,5 +1,4 @@
 using System;
-using System.Xml.Serialization;
 using UnityEngine;
 
 public class PlayerHand : MonoBehaviour
@@ -14,6 +13,8 @@ public class PlayerHand : MonoBehaviour
     public bool HasItem => CurrentItemHold != null;
     public bool HasLeftHandItem => LeftHandItemHold != null;
 
+    public event Action OnItemChanged;
+
     public void Equip(IHoldable item)
     {
         if (CurrentItemHold != null)
@@ -22,6 +23,7 @@ public class PlayerHand : MonoBehaviour
         }
         CurrentItemHold = item;
         CurrentItemHold.OnEquip(heldPointR);
+        OnItemChanged?.Invoke();
     }
 
    public void EquipLeftHand(IHoldable item)
@@ -52,6 +54,7 @@ public class PlayerHand : MonoBehaviour
 
         CurrentItemHold.OnDrop(throwDirection);
         CurrentItemHold = null;
+        OnItemChanged?.Invoke();
     }
     public void DropLeftHandItem(Vector3 throwDirection)
     {
@@ -81,6 +84,7 @@ public class PlayerHand : MonoBehaviour
         if (!HasItem) return null;
         IHoldable item = CurrentItemHold;
         CurrentItemHold = null;
+        OnItemChanged?.Invoke();
         return item;
     }    
 

@@ -1,5 +1,3 @@
-using UnityEngine;
-
 public class PlayerState : EntityState
 {
     protected Player player;
@@ -11,5 +9,9 @@ public class PlayerState : EntityState
         this.input = player.input;
     }
 
-   
+    override public void Enter()
+    {
+        base.Enter();
+        player.SetControlHint(ControlHintMode.None);
+    }
 }

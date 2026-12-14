@@ -10,6 +10,8 @@ public class PlayerFreeState : PlayerState
     {
         base.Enter();
 
+        player.RefreshHandHint();
+
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -47,25 +49,23 @@ public class PlayerFreeState : PlayerState
             player.interaction.CancelHold();
         }
 
-        if (input.Player.AltUse.WasPressedThisFrame())
+        if (input.Player.Attack.WasPressedThisFrame())
         {
             player.interaction.StartHoldHand(player);
+            if(!player.interaction.StartHoldHand(player))
+            player.hand.UseCurrentItem();
         }
-        if (input.Player.AltUse.IsPressed())
+        if (input.Player.Attack.IsPressed() || input.Player.Interact.IsPressed())
         {
             player.interaction.UpdateHold(player);
         }
-        if (input.Player.AltUse.WasReleasedThisFrame())
+        if (input.Player.Attack.WasReleasedThisFrame())
         {
             player.interaction.CancelHold();
         }
         if(input.Player.Phone.WasPerformedThisFrame())
         {
             stateMachine.ChangeState(player.phoneState);
-        }
-        if(input.Player.Attack.WasPerformedThisFrame())
-        {
-            player.hand.UseCurrentItem();
         }
 
         player.hand.UpdateSway(player.mousePosition.x);

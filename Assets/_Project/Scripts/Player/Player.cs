@@ -24,6 +24,8 @@ public class Player : MonoBehaviour
 
 
     public event Action<bool> OnPhoneToggled;
+    public event Action<ControlHintMode> OnControlHintChanged;
+
     public void SetPhoneActive(bool isOpen) => OnPhoneToggled?.Invoke(isOpen);
     public void ClosePhone()
     {
@@ -50,12 +52,12 @@ public class Player : MonoBehaviour
         cutsceneState = new PlayerCutsceneState(this, stateMachine);
         puzzleState = new PlayerPuzzleState(this, stateMachine);
 
-        stateMachine.Initialize(freeState);
         movement = GetComponent<PlayerMovement>();
         look = GetComponent<PlayerLook>();
         interaction = GetComponent<PlayerInteraction>();
         hand = GetComponent<PlayerHand>();
         inspect = GetComponent<PlayerInspect>();
+        stateMachine.Initialize(freeState);
     }
     private void OnEnable()
     {
@@ -65,6 +67,8 @@ public class Player : MonoBehaviour
         input.Player.Move.canceled += ctx => moveInput = Vector2.zero;
         input.Player.Look.performed += ctx => mousePosition = ctx.ReadValue<Vector2>();
         input.Player.Look.canceled += ctx => mousePosition = Vector2.zero;
+
+        hand.OnItemChanged += RefreshHandHint;
     }
     private void OnDisable()
     {
@@ -74,6 +78,8 @@ public class Player : MonoBehaviour
             CutsceneController.Instance.OnCutsceneStarted -= HandleCutsceneStarted;
             CutsceneController.Instance.OnCutsceneEnded -= HandleCutsceneEnded;
         }
+
+        hand.OnItemChanged -= RefreshHandHint;
     }
 
     private void Update()
@@ -89,4 +95,27 @@ public class Player : MonoBehaviour
     {
         stateMachine.ChangeState(freeState);
     }
+
+    public void SetControlHint(ControlHintMode mode)
+    {
+        OnControlHintChanged?.Invoke(mode);
+    }
+
+    public void RefreshHandHint()
+    {
+        if (stateMachine.currentState != freeState) return;
+        if(hand.CurrentItemHold == null)
+        {
+            SetControlHint(ControlHintMode.None);
+            return;
+        }
+        if (hand.CurrentItemHold is IHoldInteractable h && h.CanHold)
+        {
+            SetControlHint(ControlHintMode.HoldingHoldItem);
+        }
+        else
+        {
+            SetControlHint(ControlHintMode.HoldingUseItem);
+        }
+    }    
 }

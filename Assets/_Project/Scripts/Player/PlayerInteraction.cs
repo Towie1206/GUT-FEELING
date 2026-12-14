@@ -41,7 +41,7 @@ public class PlayerInteraction : MonoBehaviour
     private void OnEnable()
     {
         OnInteractionStateChanged?.Invoke(true);
-    }    
+    }
     private void OnDisable()
     {
         ClearInteraction();
@@ -138,12 +138,12 @@ public class PlayerInteraction : MonoBehaviour
     }
 
     // 2. Khi bấm [R] (Tự lấy đồ đang cầm trên tay của Player):
-    public void StartHoldHand(Player player)
+    public bool StartHoldHand(Player player)
     {
         // Tự thò tay vào PlayerHand lấy đồ, em không cần truyền cái gì từ ngoài vào!
         if (player.hand.CurrentItemHold is IHoldInteractable handItem)
         {
-            if (!handItem.CanHold || isHolding) return;
+            if (!handItem.CanHold || isHolding) return false;
 
             isWorldHold = false;
             currentHoldInteractable = handItem;
@@ -151,7 +151,9 @@ public class PlayerInteraction : MonoBehaviour
             currentHoldTimer = 0f;
             handItem.OnHoldStart();
             OnHoldStarted?.Invoke(handItem.ActionPrompt);
+            return true;
         }
+        return false;
     }
 
     public void UpdateHold(Player player)
