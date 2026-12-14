@@ -24,17 +24,17 @@ public class PlayerFreeState : PlayerState
 
         // 1. Chạy nhanh (Giữ Left Shift) Ngồi khom (Bấm C hoặc Left Ctrl)
         player.movement.UpdateMovementSpeed(input.Player.Sprint.IsPressed(), input.Player.Crouch.IsPressed());
-    
+
         // 3. Zoom Camera (Giữ Chuột Phải)
         player.look.SetZoom(input.Player.Zoom.IsPressed());
 
-        if(input.Player.Interact.WasPressedThisFrame())
+        if (input.Player.Interact.WasPressedThisFrame())
         {
             player.interaction.TryToInteract(player);
             player.interaction.StartHoldWorld();
         }
 
-        if (input.Player.Toggle.WasPressedThisFrame()) 
+        if (input.Player.Toggle.WasPressedThisFrame())
         {
             player.hand.UseLeftHandItem();
         }
@@ -52,8 +52,8 @@ public class PlayerFreeState : PlayerState
         if (input.Player.Attack.WasPressedThisFrame())
         {
             player.interaction.StartHoldHand(player);
-            if(!player.interaction.StartHoldHand(player))
-            player.hand.UseCurrentItem();
+            if (!player.interaction.StartHoldHand(player))
+                player.hand.UseCurrentItem();
         }
         if (input.Player.Attack.IsPressed() || input.Player.Interact.IsPressed())
         {
@@ -63,7 +63,7 @@ public class PlayerFreeState : PlayerState
         {
             player.interaction.CancelHold();
         }
-        if(input.Player.Phone.WasPerformedThisFrame())
+        if (input.Player.Phone.WasPerformedThisFrame())
         {
             stateMachine.ChangeState(player.phoneState);
         }
