@@ -3,9 +3,14 @@ guid: 5c252a6a246c4db797c7fcef2bc03def
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_DeadPhone_3D
+    second: {fileID: 2100000, guid: 6cf0aedf77be4865bd53f335822e83a2, type: 2}
   materials:
-    materialImportMode: 0
+    materialImportMode: 2
     materialName: 0
     materialSearch: 1
     materialLocation: 1
