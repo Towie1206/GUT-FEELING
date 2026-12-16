@@ -3,9 +3,14 @@ guid: 2b88902195cf4bf79ebfe28e598feb2f
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PhoneCharger_3D
+    second: {fileID: 2100000, guid: 04870b3abe6d4d9d95ddaf7155f94bb5, type: 2}
   materials:
-    materialImportMode: 0
+    materialImportMode: 2
     materialName: 0
     materialSearch: 1
     materialLocation: 1
