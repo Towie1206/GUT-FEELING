@@ -19,14 +19,8 @@ public enum StoryFlag
     YellowFuseFound,
     PowerRestored,
 
-    // Hồi 2.5: Minigame2D
-    CompletedTask1,
-    CompletedTask2,
-    FindHidenSafe,
-
-
     // Hồi 3: Vạch trần & 3 Endings
-    PhonePluggedIn,
+    PhonePluggedIn = 18,
     SecretWardrobeOpened,
     SecretWallSpaceEntered,
     FireExtinguisherAcquired,
@@ -44,5 +38,6 @@ public enum StoryFlag
     BathroomSafeRevealed,
     BathroomSafeOpened,
     PhoneUnlocked,
-    LastTenantMessageRead
+    LastTenantMessageRead,
+    ChargerFound,
 }
